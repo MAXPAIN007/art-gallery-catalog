@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-serif: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -11,6 +13,9 @@
   --color-line: #ddd7ce;
   --color-accent: #7c2d12;
   --color-accent-dark: #5c200d;
+  --color-field: #ffffff;
+  --color-field-border: #8c857d;
+  --color-on-accent: #ffffff;
 
   --animate-fade-in: fade-in 0.6s ease-out both;
 
@@ -29,6 +34,21 @@
 @layer base {
   html {
     background-color: var(--color-paper);
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    --color-paper: #141210;
+    --color-mat: #1f1c19;
+    --color-ink: #ede8e1;
+    --color-muted: #a39c94;
+    --color-line: #3a352f;
+    --color-accent: #d9774a;
+    --color-accent-dark: #e8946b;
+    --color-field: #1b1815;
+    --color-field-border: #736c63;
+    --color-on-accent: #141210;
   }
 
   body {

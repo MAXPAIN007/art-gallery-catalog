@@ -29,7 +29,7 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
           onChange={(event) => onChange(event.target.value)}
           placeholder="Search by title, artist or keyword"
           autoComplete="off"
-          className="w-full rounded-sm border border-line bg-white py-3 pr-11 pl-4 text-sm text-ink placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-search-cancel-button]:hidden"
+          className="w-full rounded-sm border border-field-border bg-field py-3 pr-11 pl-4 text-sm text-ink placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-search-cancel-button]:hidden"
         />
         {value !== '' && (
           <button

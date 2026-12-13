@@ -11,7 +11,7 @@ export function ErrorMessage({ message, onRetry }: ErrorMessageProps) {
       <button
         type="button"
         onClick={onRetry}
-        className="cursor-pointer rounded-sm bg-accent px-6 py-2.5 text-sm font-medium tracking-wide text-white transition-colors hover:bg-accent-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="cursor-pointer rounded-sm bg-accent px-6 py-2.5 text-sm font-medium tracking-wide text-on-accent transition-colors hover:bg-accent-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         Try again
       </button>

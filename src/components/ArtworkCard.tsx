@@ -15,7 +15,7 @@ export function ArtworkCard({ artwork }: { artwork: Artwork }) {
             alt=""
             loading="lazy"
             onError={() => setImageFailed(true)}
-            className="max-h-full max-w-full object-contain shadow-[0_1px_4px_rgba(28,25,23,0.25)] transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            className="max-h-full max-w-full object-contain shadow-[0_1px_4px_rgba(28,25,23,0.25)] dark:shadow-[0_1px_6px_rgba(0,0,0,0.6)] transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           />
         ) : (
           <p className="text-center text-xs uppercase tracking-[0.2em] text-muted">

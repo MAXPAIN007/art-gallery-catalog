@@ -5,6 +5,7 @@ import { ErrorMessage } from './components/ErrorMessage.tsx'
 import { LoadingIndicator } from './components/LoadingIndicator.tsx'
 import { ResultsAnnouncer } from './components/ResultsAnnouncer.tsx'
 import { SearchBar } from './components/SearchBar.tsx'
+import { ThemeToggle } from './components/ThemeToggle.tsx'
 import { useArtworks } from './hooks/useArtworks.ts'
 import { useDebouncedValue } from './hooks/useDebouncedValue.ts'
 
@@ -24,7 +25,8 @@ function App() {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-7xl flex-col px-5 sm:px-8 lg:px-12">
-      <header className="border-b border-line py-12 text-center sm:py-16">
+      <header className="relative border-b border-line pb-12 pt-14 text-center sm:py-16">
+        <ThemeToggle />
         <h1 className="font-serif text-5xl font-semibold tracking-tight sm:text-6xl">Art Gallery</h1>
         <p className="mt-3 text-xs uppercase tracking-[0.25em] text-muted">
           Public-domain paintings from the Cleveland Museum of Art

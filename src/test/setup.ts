@@ -10,4 +10,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  // Theme state lives on <html> and in localStorage, outside React.
+  document.documentElement.classList.remove('dark')
+  localStorage.clear()
 })
