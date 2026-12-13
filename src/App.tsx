@@ -1,11 +1,18 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
+import { normalizeQuery } from './api/artworks.ts'
 import { ArtworkGrid } from './components/ArtworkGrid.tsx'
 import { ErrorMessage } from './components/ErrorMessage.tsx'
 import { LoadingIndicator } from './components/LoadingIndicator.tsx'
+import { ResultsAnnouncer } from './components/ResultsAnnouncer.tsx'
+import { SearchBar } from './components/SearchBar.tsx'
 import { useArtworks } from './hooks/useArtworks.ts'
+import { useDebouncedValue } from './hooks/useDebouncedValue.ts'
 
 function App() {
-  const { state, reload } = useArtworks()
+  const [inputValue, setInputValue] = useState('')
+  const inputQuery = normalizeQuery(inputValue)
+  const query = useDebouncedValue(inputQuery)
+  const { state, reload } = useArtworks(query, inputQuery)
   const mainRef = useRef<HTMLElement>(null)
 
   // The retry button unmounts when loading starts, so move focus to the persistent
@@ -25,9 +32,11 @@ function App() {
       </header>
 
       <main ref={mainRef} tabIndex={-1} className="flex-1 py-12 outline-none sm:py-16">
+        <SearchBar value={inputValue} onChange={setInputValue} />
+        <ResultsAnnouncer count={state.status === 'success' ? state.artworks.length : null} query={query} />
         {state.status === 'loading' && <LoadingIndicator />}
         {state.status === 'error' && <ErrorMessage message={state.message} onRetry={handleRetry} />}
-        {state.status === 'success' && <ArtworkGrid artworks={state.artworks} />}
+        {state.status === 'success' && <ArtworkGrid artworks={state.artworks} query={query} />}
       </main>
 
       <footer className="border-t border-line py-8 text-center text-xs leading-relaxed text-muted">
