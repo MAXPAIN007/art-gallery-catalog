@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { vi } from 'vitest'
-import type { ApiArtwork } from '../api/artworks.ts'
+import { SEARCH_MIN_INTERVAL_MS, type ApiArtwork } from '../api/artworks.ts'
 import { useArtworks } from './useArtworks.ts'
 
 function deferred() {
@@ -12,11 +12,13 @@ function deferred() {
 }
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllGlobals()
 })
 
 describe('useArtworks', () => {
   it('ignores a response from a superseded attempt', async () => {
+    vi.useFakeTimers()
     const first = deferred()
     const second = deferred()
     // The mocks ignore the abort signal, like a response that arrived just before cleanup.
@@ -24,7 +26,10 @@ describe('useArtworks', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     const { result } = renderHook(() => useArtworks())
+    await act(async () => void (await vi.advanceTimersByTimeAsync(0)))
     act(() => result.current.reload())
+    // The first request was sent, so the second one starts one interval later.
+    await act(async () => void (await vi.advanceTimersByTimeAsync(SEARCH_MIN_INTERVAL_MS)))
 
     await act(async () => {
       first.resolve([{ id: 1, title: 'Stale' }])

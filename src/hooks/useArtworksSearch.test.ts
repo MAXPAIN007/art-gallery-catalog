@@ -77,7 +77,7 @@ describe('useArtworks with a query', () => {
     await flush()
     rerender({ q: '', input: 'x' })
     rerender({ q: '', input: '' })
-    await flush()
+    await flush(SEARCH_MIN_INTERVAL_MS) // the aborted request was sent, so the retry waits one interval
     expect(result.current.state).toMatchObject({ status: 'success', artworks: [{}, {}] })
   })
 

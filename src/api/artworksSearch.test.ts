@@ -129,11 +129,15 @@ describe('search rate limit', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
-  it('does not delay the catalog request', async () => {
+  it('waits one second after a search before it sends a catalog request', async () => {
     const fetchMock = vi.fn().mockResolvedValue(okResponse(makeArtworks(1)))
     vi.stubGlobal('fetch', fetchMock)
     await fetchArtworks(undefined, 'a')
-    await fetchArtworks(undefined, '')
+    const catalog = fetchArtworks(undefined, '')
+    await advance(0)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    await advance(SEARCH_MIN_INTERVAL_MS)
+    await catalog
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 })
@@ -276,7 +280,10 @@ describe('timeout', () => {
     const hanging = fetchArtworks(stale.signal, '')
     hanging.catch(() => {})
     stale.abort()
-    await expect(fetchArtworks(undefined, 'new')).resolves.toHaveLength(3)
+    // The aborted request was sent, so it holds the slot: the new one starts one interval later.
+    const next = fetchArtworks(undefined, 'new')
+    await advance(SEARCH_MIN_INTERVAL_MS)
+    await expect(next).resolves.toHaveLength(3)
   })
 })
 
@@ -307,7 +314,9 @@ describe('HTTP 429', () => {
       .mockResolvedValueOnce(statusResponse(429, { 'Retry-After': '30' }))
     vi.stubGlobal('fetch', fetchMock)
     await fetchArtworks(undefined, '')
-    await expect(fetchArtworks(undefined, 'x')).rejects.toBeInstanceOf(RateLimitError)
+    const blocked = expect(fetchArtworks(undefined, 'x')).rejects.toBeInstanceOf(RateLimitError)
+    await advance(SEARCH_MIN_INTERVAL_MS)
+    await blocked
     await expect(fetchArtworks(undefined, '')).resolves.toHaveLength(2)
   })
 

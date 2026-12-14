@@ -43,6 +43,7 @@ describe('mapArtwork', () => {
       artist: 'Claude Monet',
       date: '1915',
       imageUrl: 'https://example.test/1_web.jpg',
+      creators: ['Claude Monet (French, 1840–1926)'],
     })
   })
 

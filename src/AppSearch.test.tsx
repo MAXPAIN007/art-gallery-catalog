@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { vi } from 'vitest'
+import { SEARCH_MIN_INTERVAL_MS } from './api/artworks.ts'
 import App from './App.tsx'
 import { hangingFetch, makeArtworks, okResponse, queryOf, statusResponse } from './test/helpers.ts'
 
@@ -47,6 +48,8 @@ describe('App search', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
     await act(async () => void (await vi.advanceTimersByTimeAsync(1)))
     await flush()
+    expect(fetchMock).toHaveBeenCalledTimes(1) // the debounce has ended, but the interval has not
+    await flush(SEARCH_MIN_INTERVAL_MS)
     expect(queryOf(fetchMock.mock.calls[1])).toBe('Monet')
     expect(screen.getAllByRole('listitem')).toHaveLength(3)
     expect(screen.getByText('Monet 1')).toBeInTheDocument()
@@ -71,7 +74,7 @@ describe('App search', () => {
     render(<App />)
     await flush()
     type('zzzzqqqxx')
-    await flush(400)
+    await flush(SEARCH_MIN_INTERVAL_MS)
     expect(screen.getByText('No artworks found for "zzzzqqqxx".')).toBeInTheDocument()
     expect(screen.queryByRole('list')).not.toBeInTheDocument()
   })
@@ -82,7 +85,7 @@ describe('App search', () => {
     render(<App />)
     await flush()
     type('Monet')
-    await flush(400)
+    await flush(SEARCH_MIN_INTERVAL_MS)
     expect(screen.getAllByRole('listitem')).toHaveLength(3)
     const calls = fetchMock.mock.calls.length
 
@@ -112,7 +115,7 @@ describe('App search', () => {
     render(<App />)
     await flush()
     type('Monet')
-    await flush(400)
+    await flush(SEARCH_MIN_INTERVAL_MS)
     expect(signals[0].aborted).toBe(false)
     type('')
     expect(signals[0].aborted).toBe(true)
@@ -148,7 +151,8 @@ describe('App search', () => {
     await flush(399)
     expect(fetchMock).toHaveBeenCalledTimes(1)
     await flush(1)
-    await flush()
+    expect(fetchMock).toHaveBeenCalledTimes(1) // the debounce has ended; the interval ends 1 ms later
+    await flush(1)
     expect(fetchMock).toHaveBeenCalledTimes(2)
     expect(queryOf(fetchMock.mock.calls[1])).toBe('mone')
   })
@@ -164,7 +168,7 @@ describe('App search', () => {
     render(<App />)
     await flush()
     type('first')
-    await flush(400)
+    await flush(SEARCH_MIN_INTERVAL_MS)
     type('second')
     await flush(1400)
     expect(screen.getByText('Newer 1')).toBeInTheDocument()
@@ -184,7 +188,7 @@ describe('App search', () => {
     render(<App />)
     await flush()
     type('Monet')
-    await flush(400)
+    await flush(SEARCH_MIN_INTERVAL_MS)
     expect(screen.getByRole('alert')).toHaveTextContent('Request failed with status 500')
     expect(box()).toBeEnabled()
 
@@ -204,7 +208,7 @@ describe('App search', () => {
     render(<App />)
     await flush()
     type('Monet')
-    await flush(400)
+    await flush(SEARCH_MIN_INTERVAL_MS)
     expect(screen.getByRole('alert')).toHaveTextContent('Too many requests. Try again in 10 s.')
 
     await flush(1400)
@@ -232,7 +236,7 @@ describe('App search', () => {
     render(<App />)
     await flush()
     type('Monet')
-    await flush(400)
+    await flush(SEARCH_MIN_INTERVAL_MS)
     expect(screen.getByRole('alert')).toHaveTextContent('Try again in 30 s.')
     expect(fetchMock).toHaveBeenCalledTimes(2)
 
@@ -265,7 +269,7 @@ describe('App search', () => {
     render(<App />)
     await flush()
     type('slow')
-    await flush(400)
+    await flush(SEARCH_MIN_INTERVAL_MS)
     await flush(10_000)
     expect(screen.getByRole('alert')).toHaveTextContent('Request timed out')
     type('fast')
@@ -290,7 +294,7 @@ describe('App search', () => {
       expect(live()).toHaveTextContent('20 artworks found')
 
       type('Monet')
-      await flush(400)
+      await flush(SEARCH_MIN_INTERVAL_MS)
       expect(live()).toBeEmptyDOMElement() // loading is announced by the loading indicator alone
       expect(screen.getAllByRole('status')).toHaveLength(1)
       resolveSearch(okResponse(makeArtworks(3)))
@@ -310,7 +314,7 @@ describe('App search', () => {
       render(<App />)
       await flush()
       type('zzzzqqqxx')
-      await flush(400)
+      await flush(SEARCH_MIN_INTERVAL_MS)
       expect(live()).toHaveTextContent('No artworks found for "zzzzqqqxx"')
     })
 
